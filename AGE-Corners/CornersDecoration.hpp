@@ -2,69 +2,59 @@
 
 #include <array>
 #include <chrono>
+#include <cstdint>
 #include <string>
 
-#include <hyprland/src/render/decorations/IHyprWindowDecoration.hpp>
 #include <hyprland/src/desktop/DesktopTypes.hpp>
+#include <hyprland/src/render/decorations/IHyprWindowDecoration.hpp>
 
-class CCornersDecoration : public IHyprWindowDecoration {
+namespace AgeCorners {
+
+class CDecoration final : public IHyprWindowDecoration {
   public:
-    CCornersDecoration(PHLWINDOW pWindow, bool flash = false);
-    virtual ~CCornersDecoration() = default;
+    explicit CDecoration(PHLWINDOW pWindow, bool triggerSpawnFlash = false);
+    ~CDecoration() override = default;
 
-    virtual SDecorationPositioningInfo getPositioningInfo();
-    virtual void                       onPositioningReply(const SDecorationPositioningReply& reply);
-    virtual void                       draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, float const& a, const Render::SWindowRenderPresentation& presentation);
-    virtual eDecorationType            getDecorationType();
-    virtual void                       updateWindow(PHLWINDOW pWindow);
-    virtual void                       damageEntire();
-    virtual eDecorationLayer           getDecorationLayer();
-    virtual uint64_t                   getDecorationFlags();
-    virtual std::string                getDisplayName();
+    SDecorationPositioningInfo getPositioningInfo() override;
+    void                       onPositioningReply(const SDecorationPositioningReply& reply) override;
+    void                       draw(Render::CRenderContext& ctx, PHLMONITOR pMonitor, float const& a, const Render::SWindowRenderPresentation& presentation) override;
+    eDecorationType            getDecorationType() override;
+    void                       updateWindow(PHLWINDOW pWindow) override;
+    void                       damageEntire() override;
+    eDecorationLayer           getDecorationLayer() override;
+    uint64_t                   getDecorationFlags() override;
+    std::string                getDisplayName() override;
 
-    void                               flashSpawn();
-    void                               flashFocus();
-
-    // flips this window's brackets on/off, independent of
-    // ignore_class/ignore_title; driven by the age_corners:toggle dispatcher
-    // (bound to a keybind, acts on the currently focused window)
-    void                               toggle();
+    void triggerSpawnFlash();
+    void triggerFocusFlash();
 
   private:
-    // true if this window should get no brackets at all: toggled off, or
-    // matches ignore_class/ignore_title
-    bool                hidden() const;
-
-    // spawn outranks focus; a new window takes focus in the tick it opens
-    enum eFlashKind : uint8_t {
-        FLASH_NONE = 0,
-        FLASH_FOCUS,
-        FLASH_SPAWN,
+    enum class eFlashMode : uint8_t {
+        NONE = 0,
+        FOCUS,
+        SPAWN,
     };
 
-    std::array<CBox, 8> cornerBoxes(const Vector2D& pos, const Vector2D& size, double outerDist, double topExtra) const;
-    std::array<CBox, 4> lineBoxes(const Vector2D& pos, const Vector2D& size, double outerDist, double topExtra) const;
-    double              extraTopReserved() const;
-    void                drawGlow(Render::CRenderContext& ctx, const CBox& box, const CHyprColor& color, float alpha) const;
-    void                flash(eFlashKind kind, int count, int duration);
-    bool                flashExpired() const;
-    float               flashMultiplier();
+    double              computeExtraTopReserved() const;
+    std::array<CBox, 8> buildCornerRects(const Vector2D& pos, const Vector2D& size, double outerDist, double topExtra) const;
+    std::array<CBox, 4> buildEdgeLineRects(const Vector2D& pos, const Vector2D& size, double outerDist, double topExtra) const;
+    void                renderGlowHalo(Render::CRenderContext& ctx, const CBox& box, const CHyprColor& baseColor, float alpha) const;
+
+    void  startFlash(eFlashMode mode, int count, int durationMs);
+    bool  isFlashExpired() const;
+    float evaluateFlashAlpha();
 
     PHLWINDOWREF                          m_window;
-    bool                                  m_toggledOff = false;
-
-    // last box damageEntire() actually computed while the window was still
-    // valid, replayed as-is if damageEntire() runs after the window is
-    // already gone (window.destroy fires once geometry for it no longer
-    // exists, too late to recompute) -- otherwise the brackets' last frame
-    // is never cleared and lingers until an unrelated full repaint
-    CBox                                  m_lastDamageBox;
-    bool                                  m_hasDamageBox = false;
     PHLMONITORREF                         m_lastMonitor;
 
-    bool                                  m_flashing  = false;
-    eFlashKind                            m_flashKind = FLASH_NONE;
-    std::chrono::steady_clock::time_point m_flashStart;
-    int                                   m_flashCount    = 0;
-    int                                   m_flashDuration = 0;
+    CBox                                  m_cachedDamageBox;
+    bool                                  m_hasCachedDamage = false;
+
+    bool                                  m_isFlashing     = false;
+    eFlashMode                            m_flashMode      = eFlashMode::NONE;
+    std::chrono::steady_clock::time_point m_flashStartTime;
+    int                                   m_flashCycles    = 0;
+    int                                   m_flashPhaseMs   = 0;
 };
+
+} // namespace AgeCorners

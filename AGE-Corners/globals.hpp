@@ -1,34 +1,42 @@
 #pragma once
 
-#include <hyprland/src/plugins/PluginAPI.hpp>
-#include <hyprland/src/config/values/types/IntValue.hpp>
 #include <hyprland/src/config/values/types/ColorValue.hpp>
 #include <hyprland/src/config/values/types/FloatValue.hpp>
-#include <hyprland/src/config/values/types/StringValue.hpp>
+#include <hyprland/src/config/values/types/IntValue.hpp>
+#include <hyprland/src/plugins/PluginAPI.hpp>
 
-inline HANDLE                          PHANDLE = nullptr;
+namespace AgeCorners {
 
-inline SP<Config::Values::CIntValue>   g_enabled;
-inline SP<Config::Values::CIntValue>   g_offset;
-inline SP<Config::Values::CIntValue>   g_length;
-inline SP<Config::Values::CIntValue>   g_thickness;
-inline SP<Config::Values::CColorValue> g_color;
-inline SP<Config::Values::CColorValue> g_colorInactive;
-inline SP<Config::Values::CIntValue>   g_flashCount;
-inline SP<Config::Values::CIntValue>   g_flashDuration;
-inline SP<Config::Values::CIntValue>   g_flashOnFocus;
-inline SP<Config::Values::CIntValue>   g_focusFlashCount;
-inline SP<Config::Values::CIntValue>   g_focusFlashDuration;
+inline HANDLE g_pluginHandle = nullptr;
 
-inline SP<Config::Values::CIntValue>   g_glow;
-inline SP<Config::Values::CIntValue>   g_glowSize;
-inline SP<Config::Values::CFloatValue> g_glowStrength;
-inline SP<Config::Values::CColorValue> g_colorGlow;
+struct SPluginConfig {
+    SP<Config::Values::CIntValue>   enabled;
+    SP<Config::Values::CIntValue>   offset;
+    SP<Config::Values::CIntValue>   length;
+    SP<Config::Values::CIntValue>   thickness;
+    SP<Config::Values::CColorValue> colActive;
+    SP<Config::Values::CColorValue> colInactive;
 
-inline SP<Config::Values::CIntValue>   g_lines;
-inline SP<Config::Values::CIntValue>   g_linesThickness;
-inline SP<Config::Values::CIntValue>   g_linesOffset;
-inline SP<Config::Values::CColorValue> g_colorLines;
+    SP<Config::Values::CIntValue>   flashCount;
+    SP<Config::Values::CIntValue>   flashDuration;
+    SP<Config::Values::CIntValue>   flashOnFocus;
+    SP<Config::Values::CIntValue>   focusFlashCount;
+    SP<Config::Values::CIntValue>   focusFlashDuration;
 
-inline SP<Config::Values::CStringValue> g_ignoreClass;
-inline SP<Config::Values::CStringValue> g_ignoreTitle;
+    SP<Config::Values::CIntValue>   glow;
+    SP<Config::Values::CIntValue>   glowSize;
+    SP<Config::Values::CFloatValue> glowStrength;
+    SP<Config::Values::CColorValue> colGlow;
+
+    SP<Config::Values::CIntValue>   lines;
+    SP<Config::Values::CIntValue>   linesThickness;
+    SP<Config::Values::CIntValue>   linesOffset;
+    SP<Config::Values::CColorValue> colLines;
+
+    void registerAll();
+    void resetAll();
+};
+
+inline SPluginConfig g_cfg;
+
+} // namespace AgeCorners

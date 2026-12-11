@@ -1,17 +1,35 @@
 #!/usr/bin/env bash
-# Startup fallback: ensure AGE-Corners is loaded and its settings applied.
-# Run from hyprland.lua on hyprland.start; safe to run repeatedly.
+# AGE-Corners Autoload Fallback
+# Ensures the AGE-Corners plugin is loaded and its configuration is applied.
+# Safe to run repeatedly on Hyprland startup.
+
 set -euo pipefail
 
-sleep 2
+# ── CONFIGURATION ──────────────────────────────────────────────
 
-DIR="$(cd "$(dirname "$0")" && pwd)"
+PLUGIN_NAME="AGE-Corners"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+PLUGIN_SO="$SCRIPT_DIR/${PLUGIN_NAME}.so"
+LUA_CONF="$HOME/.config/hypr/config/plugins.lua"
+STARTUP_DELAY=2
 
-if ! hyprctl plugin list | grep -q "AGE-Corners"; then
-    hyprctl plugin load "$DIR/AGE-Corners.so"
+# ── PLUGIN LOADER ──────────────────────────────────────────────
+
+sleep "$STARTUP_DELAY"
+
+# Load the compiled plugin binary if it is not already active.
+if ! hyprctl plugin list | grep -Fq "$PLUGIN_NAME"; then
+    if [ -f "$PLUGIN_SO" ]; then
+        hyprctl plugin load "$PLUGIN_SO"
+    else
+        printf 'Error: %s not found\n' "$PLUGIN_SO" >&2
+        exit 1
+    fi
 fi
 
-# re-apply plugin settings if they live in a Lua module (guarded by pcall
-# inside plugins.lua) — adapt the path to your own config layout
-PLUGCONF="$HOME/.config/hypr/config/plugins.lua"
-[ -f "$PLUGCONF" ] && hyprctl eval 'dofile(os.getenv("HOME") .. "/.config/hypr/config/plugins.lua")'
+# ── CONFIGURATION SYNC ─────────────────────────────────────────
+
+# Re-apply plugin settings if the external Lua configuration exists.
+if [ -f "$LUA_CONF" ]; then
+    hyprctl eval "dofile('$LUA_CONF')"
+fi
