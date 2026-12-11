@@ -1,0 +1,9 @@
+[repository]
+name = "AGE-HyprPlugin"
+authors = ["Achmad Gayuh"]
+
+[AGE-Corners]
+description = "Corner brackets drawn outside window borders"
+authors = ["Achmad Gayuh"]
+output = "AGE-Corners/AGE-Corners.so"
+build = ["make -C AGE-Corners all"]
