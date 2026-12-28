@@ -52,8 +52,10 @@ plugin {
 ```
 
 ### Lua Config (`hyprland.lua`)
+
+If installed via `hyprpm` (ensure `hyprpm reload` runs first):
 ```lua
-pcall(hl.config, {
+hl.config({
     plugin = {
         ["age_corners"] = {
             offset           = 10,
@@ -64,6 +66,27 @@ pcall(hl.config, {
         },
     },
 })
+```
+
+If built manually from source, load the `.so` binary directly before calling `hl.config`:
+```lua
+local cornersSo = "/path/to/AGE-HyprPlugin/AGE-Corners/AGE-Corners.so"
+local f = io.open(cornersSo, "r")
+if f then
+    f:close()
+    hl.plugin.load(cornersSo)
+    hl.config({
+        plugin = {
+            ["age_corners"] = {
+                offset           = 10,
+                length           = 100,
+                thickness        = 2,
+                ["col.active"]   = 0,
+                ["col.inactive"] = 0,
+            },
+        },
+    })
+end
 ```
 
 ---
