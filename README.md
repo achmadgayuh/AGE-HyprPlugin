@@ -29,6 +29,20 @@ To compile with debug symbols (`-g`):
 make -C AGE-Corners debug
 ```
 
+### Uninstallation
+
+If installed via `hyprpm`:
+```bash
+hyprpm disable AGE-Corners
+hyprpm remove https://github.com/achmadgayuh/AGE-HyprPlugin
+hyprpm reload
+```
+
+If loaded manually:
+```bash
+hyprctl plugin unload "$PWD/AGE-Corners/AGE-Corners.so"
+```
+
 ---
 
 ## Configuration
