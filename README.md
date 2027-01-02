@@ -1,13 +1,12 @@
 # AGE-HyprPlugin
 
-A collection of custom Hyprland plugins by **Achmad Gayuh**.
+A collection of custom Hyprland plugins by Achmad Gayuh.
 
 ## Plugins
 
 ### `AGE-Corners`
 A window decoration plugin that draws targeting-reticle corner brackets outside window borders—complete with spawn/focus flash animations, stepped soft glow, and optional connecting edge lines.
 
----
 
 ## Installation
 
@@ -21,6 +20,7 @@ hyprpm reload
 ### Manual Build
 Requires Hyprland headers (`hyprland`), `pixman-1`, `libdrm`, and a C++26-compatible compiler (`g++`):
 ```bash
+git clone https://github.com AGE-HyprPlugin
 make -C AGE-Corners all
 hyprctl plugin load "$PWD/AGE-Corners/AGE-Corners.so"
 ```
@@ -43,7 +43,6 @@ If loaded manually:
 hyprctl plugin unload "$PWD/AGE-Corners/AGE-Corners.so"
 ```
 
----
 
 ## Configuration
 
@@ -103,7 +102,6 @@ if f then
 end
 ```
 
----
 
 ## Options Reference
 
@@ -143,4 +141,4 @@ end
 
 ## License
 
-Licensed under the [BSD 3-Clause License](LICENSE).
+This project is licensed under the [BSD 3-Clause License](LICENSE).
